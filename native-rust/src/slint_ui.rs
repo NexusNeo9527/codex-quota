@@ -55,13 +55,14 @@ slint::slint! {
     component FeedPreview inherits Rectangle {
         in property <string> post-text;
         in property <string> post-age;
+        in property <int> post-lines: 2;
         in property <image> avatar;
         in property <image> media;
         in property <bool> has-media;
         in property <bool> show-setup;
         width: 100%;
         callback open-browser;
-        height: show-setup ? 124px : (has-media ? 200px : 118px);
+        height: show-setup ? 124px : (has-media ? 140px + post-lines * 14px : 58px + post-lines * 14px);
         border-radius: 10px;
         background: #ffffff0b;
         border-width: 1px;
@@ -71,8 +72,8 @@ slint::slint! {
         }
         Text { x: 54px; y: 13px; width: 120px; height: 18px; text: "Tibo"; color: #e8eeee; font-size: 13px; font-weight: 600; }
         Text { x: parent.width - 85px; y: 14px; width: 72px; height: 16px; text: post-age; color: #8d999e; font-size: 10px; horizontal-alignment: right; }
-        Text { x: 14px; y: 50px; width: parent.width - 28px; height: 60px; text: post-text; color: #c8d0d2; font-size: 11px; wrap: word-wrap; overflow: elide; }
-        if root.has-media : Rectangle { x: 12px; y: 114px; width: parent.width - 24px; height: 74px; border-radius: 8px; clip: true; background: #161c1eff;
+        Text { x: 14px; y: 50px; width: parent.width - 28px; height: post-lines * 14px; text: post-text; color: #c8d0d2; font-size: 11px; wrap: word-wrap; overflow: elide; }
+        if root.has-media : Rectangle { x: 12px; y: 54px + post-lines * 14px; width: parent.width - 24px; height: 74px; border-radius: 8px; clip: true; background: #161c1eff;
             Image { width: parent.width; height: parent.height; source: root.media; image-fit: cover; }
         }
         if root.show-setup : Rectangle { x: 12px; y: 94px; width: parent.width - 24px; height: 22px; border-radius: 6px; background: browser-tap.has-hover ? #a6e7c222 : #ffffff0d;
@@ -101,10 +102,13 @@ slint::slint! {
         in-out property <int> post-count: 0;
         in-out property <string> post-text-1: "展开后加载 Tibo 的最新动态";
         in-out property <string> post-age-1: "";
+        in-out property <int> post-lines-1: 2;
         in-out property <string> post-text-2: "";
         in-out property <string> post-age-2: "";
+        in-out property <int> post-lines-2: 2;
         in-out property <string> post-text-3: "";
         in-out property <string> post-age-3: "";
+        in-out property <int> post-lines-3: 2;
         in-out property <image> post-image-1;
         in-out property <image> post-image-2;
         in-out property <image> post-image-3;
@@ -149,11 +153,11 @@ slint::slint! {
                 Text { x: parent.width - 82px; y: 0; width: 74px; height: parent.height; text: root.feed-expanded ? "收起  ˄" : "展开  ˅"; color: #a6e7c2ff; font-size: 11px; horizontal-alignment: right; vertical-alignment: center; }
                 feed-tap := TouchArea { clicked => { root.toggle-feed(); } }
             }
-            if root.feed-expanded : ScrollView { x: 20px; y: 259px; width: parent.width - 40px; height: parent.height - 295px; viewport-width: parent.width; viewport-height: root.show-extension-setup ? 124px : (root.post-count == 1 ? (root.post-1-has-media ? 200px : 118px) : (root.post-count == 2 ? (root.post-1-has-media ? 206px : 124px) + (root.post-2-has-media ? 200px : 118px) : (root.post-1-has-media ? 206px : 124px) + (root.post-2-has-media ? 206px : 124px) + (root.post-3-has-media ? 200px : 118px))); mouse-drag-pan-enabled: true;
+            if root.feed-expanded : ScrollView { x: 20px; y: 259px; width: parent.width - 40px; height: parent.height - 295px; viewport-width: parent.width; viewport-height: root.show-extension-setup ? 124px : (root.post-count == 1 ? (root.post-1-has-media ? 140px + root.post-lines-1 * 14px : 58px + root.post-lines-1 * 14px) : (root.post-count == 2 ? (root.post-1-has-media ? 146px + root.post-lines-1 * 14px : 64px + root.post-lines-1 * 14px) + (root.post-2-has-media ? 140px + root.post-lines-2 * 14px : 58px + root.post-lines-2 * 14px) : (root.post-1-has-media ? 146px + root.post-lines-1 * 14px : 64px + root.post-lines-1 * 14px) + (root.post-2-has-media ? 146px + root.post-lines-2 * 14px : 64px + root.post-lines-2 * 14px) + (root.post-3-has-media ? 140px + root.post-lines-3 * 14px : 58px + root.post-lines-3 * 14px))); mouse-drag-pan-enabled: true; vertical-scrollbar-policy: always-on; horizontal-scrollbar-policy: always-off;
                 if root.show-extension-setup : FeedPreview { x: 0; y: 0; width: parent.width; post-text: root.post-text-1; post-age: root.post-age-1; avatar: root.avatar; show-setup: true; open-browser => { root.open-browser-sync(); } }
-                if root.post-count >= 1 : FeedPreview { x: 0; y: 0; width: parent.width; post-text: root.post-text-1; post-age: root.post-age-1; avatar: root.avatar; media: root.post-image-1; has-media: root.post-1-has-media; show-setup: false; }
-                if root.post-count >= 2 : FeedPreview { x: 0; y: root.post-1-has-media ? 206px : 124px; width: parent.width; post-text: root.post-text-2; post-age: root.post-age-2; avatar: root.avatar; media: root.post-image-2; has-media: root.post-2-has-media; show-setup: false; }
-                if root.post-count >= 3 : FeedPreview { x: 0; y: (root.post-1-has-media ? 206px : 124px) + (root.post-2-has-media ? 206px : 124px); width: parent.width; post-text: root.post-text-3; post-age: root.post-age-3; avatar: root.avatar; media: root.post-image-3; has-media: root.post-3-has-media; show-setup: false; }
+                if root.post-count >= 1 : FeedPreview { x: 0; y: 0; width: parent.width; post-text: root.post-text-1; post-age: root.post-age-1; post-lines: root.post-lines-1; avatar: root.avatar; media: root.post-image-1; has-media: root.post-1-has-media; show-setup: false; }
+                if root.post-count >= 2 : FeedPreview { x: 0; y: root.post-1-has-media ? 146px + root.post-lines-1 * 14px : 64px + root.post-lines-1 * 14px; width: parent.width; post-text: root.post-text-2; post-age: root.post-age-2; post-lines: root.post-lines-2; avatar: root.avatar; media: root.post-image-2; has-media: root.post-2-has-media; show-setup: false; }
+                if root.post-count >= 3 : FeedPreview { x: 0; y: (root.post-1-has-media ? 146px + root.post-lines-1 * 14px : 64px + root.post-lines-1 * 14px) + (root.post-2-has-media ? 146px + root.post-lines-2 * 14px : 64px + root.post-lines-2 * 14px); width: parent.width; post-text: root.post-text-3; post-age: root.post-age-3; post-lines: root.post-lines-3; avatar: root.avatar; media: root.post-image-3; has-media: root.post-3-has-media; show-setup: false; }
             }
             Rectangle { x: 0; y: parent.height - 26px; width: parent.width; height: 26px; background: #121719ff;
                 Text { x: 18px; width: parent.width - 36px; height: parent.height; text: root.status; color: #879398; font-size: 10px; vertical-alignment: center; }
@@ -168,6 +172,21 @@ fn load_avatar(path: Option<&Path>) -> Image {
 
 fn load_media(path: Option<&Path>) -> Image {
     path.and_then(|path| Image::load_from_path(path).ok()).unwrap_or_default()
+}
+
+fn post_line_count(text: &str) -> i32 {
+    const UNITS_PER_LINE: usize = 42;
+    let mut lines = 0usize;
+
+    for paragraph in text.lines() {
+        let mut units = 0usize;
+        for character in paragraph.chars() {
+            units += if character.is_ascii() { 1 } else { 2 };
+        }
+        lines += (units.max(1) + UNITS_PER_LINE - 1) / UNITS_PER_LINE;
+    }
+
+    lines.max(2).min(12) as i32
 }
 
 fn apply_state(ui: &QuotaApp, state: &AppState) {
@@ -187,10 +206,13 @@ fn apply_state(ui: &QuotaApp, state: &AppState) {
     let post_age = |index: usize| -> SharedString { state.tibo.posts.get(index).map(|post| post_age(post.created_at).into()).unwrap_or_default() };
     ui.set_post_text_1(post_text(0));
     ui.set_post_age_1(post_age(0));
+    ui.set_post_lines_1(state.tibo.posts.first().map(|post| post_line_count(&post.text)).unwrap_or(2));
     ui.set_post_text_2(post_text(1));
     ui.set_post_age_2(post_age(1));
+    ui.set_post_lines_2(state.tibo.posts.get(1).map(|post| post_line_count(&post.text)).unwrap_or(2));
     ui.set_post_text_3(post_text(2));
     ui.set_post_age_3(post_age(2));
+    ui.set_post_lines_3(state.tibo.posts.get(2).map(|post| post_line_count(&post.text)).unwrap_or(2));
     ui.set_post_1_has_media(state.tibo.posts.first().and_then(|post| post.media_path.as_ref()).is_some());
     ui.set_post_2_has_media(state.tibo.posts.get(1).and_then(|post| post.media_path.as_ref()).is_some());
     ui.set_post_3_has_media(state.tibo.posts.get(2).and_then(|post| post.media_path.as_ref()).is_some());
