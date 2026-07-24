@@ -3,9 +3,14 @@
   let lastSignature = "";
 
   function profileAvatar() {
-    return document.querySelector('a[href="/thsottiaux/photo"] img')?.src
-      || document.querySelector('img[src*="profile_images"]')?.src
-      || "";
+    const profileImage = document.querySelector('a[href="/thsottiaux/photo"] img[src*="pbs.twimg.com/profile_images/"]');
+    if (profileImage?.src) return profileImage.src;
+
+    for (const article of document.querySelectorAll("article")) {
+      const authorImage = article.querySelector(`a[href="${handle}"] img[src*="pbs.twimg.com/profile_images/"]`);
+      if (authorImage?.src) return authorImage.src;
+    }
+    return "";
   }
 
   function latestPosts() {
@@ -30,10 +35,11 @@
 
   function sync() {
     const posts = latestPosts();
-    const signature = posts.map((post) => post.id).join(",");
+    const avatar = profileAvatar();
+    const signature = `${posts.map((post) => `${post.id}:${post.media}`).join(",")}|${avatar}`;
     if (!signature || signature === lastSignature) return;
     lastSignature = signature;
-    chrome.runtime.sendMessage({ type: "tibo-post", post: { posts, avatar: profileAvatar() } });
+    chrome.runtime.sendMessage({ type: "tibo-post", post: { posts, avatar } });
   }
 
   new MutationObserver(sync).observe(document.documentElement, { childList: true, subtree: true });

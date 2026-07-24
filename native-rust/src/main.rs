@@ -507,6 +507,9 @@ fn profile_image_url(page: &str) -> Option<String> {
 fn cache_tibo_avatar(url: &str) -> Option<PathBuf> {
     let address = url.strip_prefix("https://")?;
     let (host, path_tail) = address.split_once('/')?;
+    if host != "pbs.twimg.com" || !path_tail.starts_with("profile_images/") {
+        return None;
+    }
     let bytes = winhttp_get_bytes(host, &format!("/{path_tail}")).ok()?;
     if bytes.len() < 512 || bytes.len() > 2_000_000 {
         return None;

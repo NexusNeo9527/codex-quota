@@ -61,7 +61,7 @@ slint::slint! {
         in property <bool> show-setup;
         width: 100%;
         callback open-browser;
-        height: show-setup ? 124px : (has-media ? 170px : 86px);
+        height: show-setup ? 124px : (has-media ? 200px : 118px);
         border-radius: 10px;
         background: #ffffff0b;
         border-width: 1px;
@@ -71,8 +71,8 @@ slint::slint! {
         }
         Text { x: 54px; y: 13px; width: 120px; height: 18px; text: "Tibo"; color: #e8eeee; font-size: 13px; font-weight: 600; }
         Text { x: parent.width - 85px; y: 14px; width: 72px; height: 16px; text: post-age; color: #8d999e; font-size: 10px; horizontal-alignment: right; }
-        Text { x: 14px; y: 50px; width: parent.width - 28px; height: 30px; text: post-text; color: #c8d0d2; font-size: 11px; wrap: word-wrap; overflow: elide; }
-        if root.has-media : Rectangle { x: 12px; y: 84px; width: parent.width - 24px; height: 74px; border-radius: 8px; clip: true; background: #161c1eff;
+        Text { x: 14px; y: 50px; width: parent.width - 28px; height: 60px; text: post-text; color: #c8d0d2; font-size: 11px; wrap: word-wrap; overflow: elide; }
+        if root.has-media : Rectangle { x: 12px; y: 114px; width: parent.width - 24px; height: 74px; border-radius: 8px; clip: true; background: #161c1eff;
             Image { width: parent.width; height: parent.height; source: root.media; image-fit: cover; }
         }
         if root.show-setup : Rectangle { x: 12px; y: 94px; width: parent.width - 24px; height: 22px; border-radius: 6px; background: browser-tap.has-hover ? #a6e7c222 : #ffffff0d;
@@ -88,9 +88,9 @@ slint::slint! {
         resize-border-width: 8px;
         background: transparent;
         min-width: 280px;
-        min-height: root.feed-expanded ? 476px : 285px;
+        min-height: root.feed-expanded ? 506px : 285px;
         preferred-width: 352px;
-        preferred-height: root.feed-expanded ? 476px : 285px;
+        preferred-height: root.feed-expanded ? 506px : 285px;
 
         in-out property <int> remaining: 0;
         in-out property <string> quota-label: "7 天额度";
@@ -149,11 +149,11 @@ slint::slint! {
                 Text { x: parent.width - 82px; y: 0; width: 74px; height: parent.height; text: root.feed-expanded ? "收起  ˄" : "展开  ˅"; color: #a6e7c2ff; font-size: 11px; horizontal-alignment: right; vertical-alignment: center; }
                 feed-tap := TouchArea { clicked => { root.toggle-feed(); } }
             }
-            if root.feed-expanded : ScrollView { x: 20px; y: 259px; width: parent.width - 40px; height: parent.height - 295px; viewport-width: parent.width; viewport-height: root.show-extension-setup ? 124px : (root.post-count == 1 ? (root.post-1-has-media ? 170px : 86px) : (root.post-count == 2 ? (root.post-1-has-media ? 176px : 92px) + (root.post-2-has-media ? 170px : 86px) : (root.post-1-has-media ? 176px : 92px) + (root.post-2-has-media ? 176px : 92px) + (root.post-3-has-media ? 170px : 86px))); mouse-drag-pan-enabled: true;
+            if root.feed-expanded : ScrollView { x: 20px; y: 259px; width: parent.width - 40px; height: parent.height - 295px; viewport-width: parent.width; viewport-height: root.show-extension-setup ? 124px : (root.post-count == 1 ? (root.post-1-has-media ? 200px : 118px) : (root.post-count == 2 ? (root.post-1-has-media ? 206px : 124px) + (root.post-2-has-media ? 200px : 118px) : (root.post-1-has-media ? 206px : 124px) + (root.post-2-has-media ? 206px : 124px) + (root.post-3-has-media ? 200px : 118px))); mouse-drag-pan-enabled: true;
                 if root.show-extension-setup : FeedPreview { x: 0; y: 0; width: parent.width; post-text: root.post-text-1; post-age: root.post-age-1; avatar: root.avatar; show-setup: true; open-browser => { root.open-browser-sync(); } }
                 if root.post-count >= 1 : FeedPreview { x: 0; y: 0; width: parent.width; post-text: root.post-text-1; post-age: root.post-age-1; avatar: root.avatar; media: root.post-image-1; has-media: root.post-1-has-media; show-setup: false; }
-                if root.post-count >= 2 : FeedPreview { x: 0; y: root.post-1-has-media ? 176px : 92px; width: parent.width; post-text: root.post-text-2; post-age: root.post-age-2; avatar: root.avatar; media: root.post-image-2; has-media: root.post-2-has-media; show-setup: false; }
-                if root.post-count >= 3 : FeedPreview { x: 0; y: (root.post-1-has-media ? 176px : 92px) + (root.post-2-has-media ? 176px : 92px); width: parent.width; post-text: root.post-text-3; post-age: root.post-age-3; avatar: root.avatar; media: root.post-image-3; has-media: root.post-3-has-media; show-setup: false; }
+                if root.post-count >= 2 : FeedPreview { x: 0; y: root.post-1-has-media ? 206px : 124px; width: parent.width; post-text: root.post-text-2; post-age: root.post-age-2; avatar: root.avatar; media: root.post-image-2; has-media: root.post-2-has-media; show-setup: false; }
+                if root.post-count >= 3 : FeedPreview { x: 0; y: (root.post-1-has-media ? 206px : 124px) + (root.post-2-has-media ? 206px : 124px); width: parent.width; post-text: root.post-text-3; post-age: root.post-age-3; avatar: root.avatar; media: root.post-image-3; has-media: root.post-3-has-media; show-setup: false; }
             }
             Rectangle { x: 0; y: parent.height - 26px; width: parent.width; height: 26px; background: #121719ff;
                 Text { x: 18px; width: parent.width - 36px; height: parent.height; text: root.status; color: #879398; font-size: 10px; vertical-alignment: center; }
@@ -206,7 +206,7 @@ fn apply_state(ui: &QuotaApp, state: &AppState) {
 fn resize_for_feed(ui: &QuotaApp, expanded: bool) {
     ui.window().with_winit_window(|window| {
         let current = window.inner_size();
-        let height = (if expanded { 476.0 } else { 285.0 }) * window.scale_factor();
+        let height = (if expanded { 506.0 } else { 285.0 }) * window.scale_factor();
         let height = height.round() as u32;
         let _ = window.request_inner_size(PhysicalSize::new(current.width, height));
     });
