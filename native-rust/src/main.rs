@@ -9,7 +9,10 @@ use std::{
     fs::{self, File},
     io::{Read, Seek, SeekFrom, Write},
     mem::{size_of, zeroed},
-    sync::mpsc::{self, Receiver, TryRecvError},
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        mpsc::{self, Receiver, TryRecvError},
+    },
     thread,
     path::{Path, PathBuf},
     ptr::{null, null_mut},
@@ -78,6 +81,7 @@ const X_BEARER_CREDENTIAL: &str = "CodexQuotaNative/XBearer";
 const CHROME_DEBUG_PORT: u16 = 9222;
 const TIBO_PROFILE_URL: &str = "https://x.com/thsottiaux";
 const EXTENSION_PORT: u16 = 9185;
+static EXTENSION_REFRESH_TOKEN: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Clone)]
 struct QuotaWindow {
@@ -114,6 +118,7 @@ struct TiboState {
     fetched_at: Option<i64>,
     receiver: Option<Receiver<Result<TiboFeed, String>>>,
     avatar_path: Option<PathBuf>,
+    manual_refresh_at: Option<i64>,
 }
 
 impl TiboState {
@@ -126,6 +131,7 @@ impl TiboState {
             fetched_at: persisted.as_ref().map(|_| unix_now()),
             receiver: None,
             avatar_path: persisted.and_then(|feed| feed.avatar_path),
+            manual_refresh_at: None,
         }
     }
 
@@ -134,13 +140,20 @@ impl TiboState {
     }
 
     fn refresh_due(&self) -> bool {
-        self.fetched_at.is_none_or(|time| unix_now() - time >= TIBO_REFRESH_SECONDS)
+        self.manual_refresh_at.is_some_and(|time| unix_now() >= time)
+            || self.fetched_at.is_none_or(|time| unix_now() - time >= TIBO_REFRESH_SECONDS)
+    }
+
+    fn queue_manual_refresh(&mut self) {
+        // Leave a moment for the extension to reload the X profile and write its cache.
+        self.manual_refresh_at = Some(unix_now() + 4);
     }
 
     fn request_refresh(&mut self) {
         if self.is_fetching() {
             return;
         }
+        self.manual_refresh_at = None;
         let (sender, receiver) = mpsc::channel();
         thread::spawn(move || {
             let _ = sender.send(fetch_tibo_posts());
@@ -624,6 +637,15 @@ fn handle_extension_connection(mut stream: TcpStream) {
     let mut request = Vec::new();
     let _ = stream.read_to_end(&mut request);
     let request = String::from_utf8_lossy(&request);
+    if request.starts_with("GET /tibo-refresh HTTP/") {
+        let token = EXTENSION_REFRESH_TOKEN.load(Ordering::Relaxed);
+        let response = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{token}"
+        );
+        let _ = stream.write_all(response.as_bytes());
+        return;
+    }
+
     let valid_path = request.starts_with("POST /tibo HTTP/");
     let body = request.split_once("\r\n\r\n").map(|(_, body)| body).unwrap_or_default();
     let valid_post = serde_json::from_str::<Value>(body).ok().filter(|payload| {
@@ -638,6 +660,10 @@ fn handle_extension_connection(mut stream: TcpStream) {
     }));
     let response = if accepted { "HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n" } else { "HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n" };
     let _ = stream.write_all(response.as_bytes());
+}
+
+pub(crate) fn request_extension_refresh() {
+    EXTENSION_REFRESH_TOKEN.fetch_add(1, Ordering::Relaxed);
 }
 
 pub(crate) fn start_extension_listener() {

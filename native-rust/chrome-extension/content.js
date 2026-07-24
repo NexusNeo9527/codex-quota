@@ -1,6 +1,7 @@
 (() => {
   const handle = "/thsottiaux";
   let lastSignature = "";
+  let refreshToken = null;
 
   function profileAvatar() {
     const profileImage = document.querySelector('a[href="/thsottiaux/photo"] img[src*="pbs.twimg.com/profile_images/"]');
@@ -42,7 +43,24 @@
     chrome.runtime.sendMessage({ type: "tibo-post", post: { posts, avatar } });
   }
 
+  function checkManualRefresh() {
+    chrome.runtime.sendMessage({ type: "tibo-refresh-check" }, (response) => {
+      const token = response?.token || "";
+      if (!token) return;
+      if (refreshToken === null) {
+        refreshToken = token;
+        return;
+      }
+      if (token !== refreshToken) {
+        refreshToken = token;
+        window.location.reload();
+      }
+    });
+  }
+
   new MutationObserver(sync).observe(document.documentElement, { childList: true, subtree: true });
   setInterval(sync, 20_000);
+  setInterval(checkManualRefresh, 2_500);
   sync();
+  checkManualRefresh();
 })();

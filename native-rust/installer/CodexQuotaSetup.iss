@@ -1,6 +1,6 @@
 #define AppName "Codex 额度"
-#define AppVersion "2.0.2"
-#define AppExeName "Codex Quota Native 2.0.2.exe"
+#define AppVersion "2.0.3"
+#define AppExeName "Codex Quota Native 2.0.3.exe"
 
 [Setup]
 AppId={{B7FCD3A6-7D36-4CA1-BF1F-9DF7B790E9FC}

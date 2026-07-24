@@ -20,7 +20,7 @@ $Rcedit = Join-Path $ProjectRoot 'node_modules\electron-winstaller\vendor\rcedit
 $Icon = Join-Path $PSScriptRoot 'assets\app-icon.ico'
 $BuiltExe = Join-Path $PSScriptRoot 'target\release\codex-quota-native.exe'
 $ReleaseDir = Join-Path $ProjectRoot 'release-native'
-$ReleaseExe = Join-Path $ReleaseDir 'Codex Quota Native 2.0.2.exe'
+$ReleaseExe = Join-Path $ReleaseDir 'Codex Quota Native 2.0.3.exe'
 $ExtensionSource = Join-Path $PSScriptRoot 'chrome-extension'
 $ExtensionRelease = Join-Path $ReleaseDir 'chrome-extension'
 

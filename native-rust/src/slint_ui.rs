@@ -119,6 +119,7 @@ slint::slint! {
         in-out property <bool> show-extension-setup: true;
         callback refresh;
         callback toggle-feed;
+        callback refresh-feed;
         callback open-browser-sync;
         in-out property <bool> pinned: true;
         callback minimize-window;
@@ -148,10 +149,12 @@ slint::slint! {
             }
             meter := Meter { x: 20px; y: 151px; width: parent.width - 40px; label: root.quota-label; reset-label: root.reset-label; remaining: root.remaining; }
             Rectangle { x: 14px; y: 220px; width: parent.width - 28px; height: 1px; background: #ffffff12; }
-            feed-toggle := Rectangle { x: 14px; y: 223px; width: parent.width - 28px; height: 28px; border-radius: 8px; background: feed-tap.has-hover ? #ffffff0c : transparent;
+            feed-toggle := Rectangle { x: 14px; y: 223px; width: parent.width - 28px; height: 28px; border-radius: 8px; background: feed-tap.has-hover || toggle-tap.has-hover ? #ffffff0c : transparent;
                 Text { x: 9px; y: 0; width: 130px; height: parent.height; text: "●  Tibo 动态"; color: #d7e0e1; font-size: 12px; font-weight: 600; vertical-alignment: center; }
                 Text { x: parent.width - 82px; y: 0; width: 74px; height: parent.height; text: root.feed-expanded ? "收起  ˄" : "展开  ˅"; color: #a6e7c2ff; font-size: 11px; horizontal-alignment: right; vertical-alignment: center; }
-                feed-tap := TouchArea { clicked => { root.toggle-feed(); } }
+                refresh-button := IconAction { x: parent.width - 116px; y: -2px; glyph: "↻"; hint: "刷新动态"; invoked => { root.refresh-feed(); } }
+                feed-tap := TouchArea { x: 0; y: 0; width: parent.width - 116px; height: parent.height; clicked => { root.toggle-feed(); } }
+                toggle-tap := TouchArea { x: parent.width - 82px; y: 0; width: 82px; height: parent.height; clicked => { root.toggle-feed(); } }
             }
             if root.feed-expanded : ScrollView { x: 20px; y: 259px; width: parent.width - 40px; height: parent.height - 295px; viewport-width: parent.width; viewport-height: root.show-extension-setup ? 124px : (root.post-count == 1 ? (root.post-1-has-media ? 140px + root.post-lines-1 * 14px : 58px + root.post-lines-1 * 14px) : (root.post-count == 2 ? (root.post-1-has-media ? 146px + root.post-lines-1 * 14px : 64px + root.post-lines-1 * 14px) + (root.post-2-has-media ? 140px + root.post-lines-2 * 14px : 58px + root.post-lines-2 * 14px) : (root.post-1-has-media ? 146px + root.post-lines-1 * 14px : 64px + root.post-lines-1 * 14px) + (root.post-2-has-media ? 146px + root.post-lines-2 * 14px : 64px + root.post-lines-2 * 14px) + (root.post-3-has-media ? 140px + root.post-lines-3 * 14px : 58px + root.post-lines-3 * 14px))); mouse-drag-pan-enabled: true; vertical-scrollbar-policy: always-on; horizontal-scrollbar-policy: always-off;
                 if root.show-extension-setup : FeedPreview { x: 0; y: 0; width: parent.width; post-text: root.post-text-1; post-age: root.post-age-1; avatar: root.avatar; show-setup: true; open-browser => { root.open-browser-sync(); } }
@@ -280,6 +283,20 @@ pub fn run() {
         if state.tibo.expanded { state.tibo.request_refresh(); }
         if let Some(ui) = toggle_ui.upgrade() {
             resize_for_feed(&ui, state.tibo.expanded);
+            apply_state(&ui, &state);
+        }
+    });
+
+    let feed_refresh_state = state.clone();
+    let feed_refresh_ui = ui.as_weak();
+    ui.on_refresh_feed(move || {
+        crate::request_extension_refresh();
+        let mut state = feed_refresh_state.borrow_mut();
+        state.tibo.expanded = true;
+        state.tibo.error = None;
+        state.tibo.queue_manual_refresh();
+        if let Some(ui) = feed_refresh_ui.upgrade() {
+            resize_for_feed(&ui, true);
             apply_state(&ui, &state);
         }
     });
