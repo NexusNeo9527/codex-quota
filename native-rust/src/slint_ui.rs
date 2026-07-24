@@ -37,6 +37,25 @@ slint::slint! {
         tap := TouchArea { clicked => { root.invoked(); } }
     }
 
+    component RefreshAction inherits Rectangle {
+        callback invoked;
+        width: 34px;
+        height: 32px;
+        border-radius: 8px;
+        background: tap.has-hover ? #ffffff12 : transparent;
+        Path {
+            x: 9px;
+            y: 8px;
+            width: 16px;
+            height: 16px;
+            commands: "M 13 6 C 12 3 9 2 6 3 C 3 4 2 7 3 10 C 4 13 7 14 10 13 C 11 13 12 12 13 11 M 13 2 L 13 6 L 9 6";
+            fill: transparent;
+            stroke: #a6e7c2ff;
+            stroke-width: 1.4px;
+        }
+        tap := TouchArea { clicked => { root.invoked(); } }
+    }
+
     component Meter inherits Rectangle {
         in property <string> label;
         in property <string> reset-label;
@@ -152,7 +171,7 @@ slint::slint! {
             feed-toggle := Rectangle { x: 14px; y: 223px; width: parent.width - 28px; height: 28px; border-radius: 8px; background: feed-tap.has-hover || toggle-tap.has-hover ? #ffffff0c : transparent;
                 Text { x: 9px; y: 0; width: 130px; height: parent.height; text: "●  Tibo 动态"; color: #d7e0e1; font-size: 12px; font-weight: 600; vertical-alignment: center; }
                 Text { x: parent.width - 82px; y: 0; width: 74px; height: parent.height; text: root.feed-expanded ? "收起  ˄" : "展开  ˅"; color: #a6e7c2ff; font-size: 11px; horizontal-alignment: right; vertical-alignment: center; }
-                refresh-button := IconAction { x: parent.width - 116px; y: -2px; glyph: "↻"; hint: "刷新动态"; invoked => { root.refresh-feed(); } }
+                refresh-button := RefreshAction { x: parent.width - 116px; y: -2px; invoked => { root.refresh-feed(); } }
                 feed-tap := TouchArea { x: 0; y: 0; width: parent.width - 116px; height: parent.height; clicked => { root.toggle-feed(); } }
                 toggle-tap := TouchArea { x: parent.width - 82px; y: 0; width: 82px; height: parent.height; clicked => { root.toggle-feed(); } }
             }
